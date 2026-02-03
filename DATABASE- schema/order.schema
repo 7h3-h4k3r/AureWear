@@ -1,0 +1,60 @@
+db.createCollection("orders", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["userId", "items", "shipping", "status", "orderDate"],
+      properties: {
+        userId: {
+          bsonType: "objectId"
+        },
+        items: {
+          bsonType: "array",
+          minItems: 1,
+          items: {
+            bsonType: "object",
+            required: ["productId", "quantity", "price"],
+            properties: {
+              productId: { bsonType: "objectId" },
+              quantity: { bsonType: "int", minimum: 1 },
+              price: { bsonType: "double", minimum: 0 }
+            }
+          }
+        },
+        shipping: {
+          bsonType: "object",
+          required: ["address", "method", "cost"],
+          properties: {
+            address: {
+              bsonType: "object",
+              required: ["street", "city", "zipcode", "country"],
+              properties: {
+                street: { bsonType: "string" },
+                city: { bsonType: "string" },
+                zipcode: { bsonType: "string" },
+                country: { bsonType: "string" }
+              }
+            },
+            method: {
+              enum: ["standard", "express", "overnight"]
+            },
+            cost: {
+              bsonType: "double",
+              minimum: 0
+            }
+          }
+        },
+        status: {
+          enum: ["pending", "processing", "shipped", "delivered", "cancelled"]
+        },
+        orderDate: {
+          bsonType: "date"
+        },
+        deliveryDate: {
+          bsonType: ["date", "null"]
+        }
+      }
+    }
+  },
+  validationLevel: "strict",
+  validationAction: "error"
+});

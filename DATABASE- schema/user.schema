@@ -1,0 +1,46 @@
+db.createCollection("users", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["email", "passwordHash", "roles"],
+      properties: {
+        email: {
+          bsonType: "string",
+          pattern: "^[\\w.-]+@[\\w.-]+\\.\\w{2,}$",
+          description: "Valid email address is required"
+        },
+        passwordHash: {
+          bsonType: "string",
+          description: "Hashed password string"
+        },
+        roles: {
+          bsonType: "array",
+          items: {
+            enum: ["user", "admin", "moderator"]
+          },
+          minItems: 1,
+          description: "Roles assigned to the user"
+        },
+        profile: {
+          bsonType: ["object", "null"],
+          properties: {
+            fullName: { bsonType: "string" },
+            address: {
+              bsonType: ["object", "null"],
+              required: ["street", "city", "zipcode", "country"],
+              properties: {
+                street: { bsonType: "string" },
+                city: { bsonType: "string" },
+                zipcode: { bsonType: "string" },
+                country: { bsonType: "string" }
+              }
+            },
+            phone: { bsonType: "string" }
+          }
+        }
+      }
+    }
+  },
+  validationLevel: "strict",
+  validationAction: "error"
+});

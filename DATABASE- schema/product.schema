@@ -1,0 +1,74 @@
+db.createCollection("products", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["name", "price", "categories", "sku", "availability"],
+      additionalProperties: false,
+      properties: {
+        name: {
+          bsonType: "string",
+          description: "Product name must be a string and is required"
+        },
+        price: {
+          bsonType: "double",
+          minimum: 0,
+          description: "Price must be a positive number and is required"
+        },
+        categories: {
+          bsonType: "array",
+          minItems: 1,
+          items: {
+            bsonType: "string"
+          },
+          description: "Categories must be a non-empty array of strings"
+        },
+        sizes: {
+          bsonType: ["array", "null"],
+          items: {
+            enum: ["XS", "S", "M", "L", "XL", "XXL"]
+          },
+          description: "Sizes can be null or an array of valid size enumerations"
+        },
+        colors: {
+          bsonType: ["array", "null"],
+          items: {
+            bsonType: "string"
+          }
+        },
+        sku: {
+          bsonType: "string",
+          pattern: "^[A-Z0-9]{8}$",
+          description: "SKU must be an 8-character alphanumeric string in uppercase"
+        },
+        availability: {
+          enum: ["available", "out-of-stock", "discontinued"],
+          description: "Availability status must be one of predefined values"
+        },
+        discount: {
+          bsonType: ["object", "null"],
+          required: ["percentage", "expiresAt"],
+          properties: {
+            percentage: {
+              bsonType: "int",
+              minimum: 0,
+              maximum: 100
+            },
+            expiresAt: {
+              bsonType: "date"
+            }
+          }
+        },
+        createdAt: {
+          bsonType: "date",
+          description: "Document creation timestamp"
+        },
+        updatedAt: {
+          bsonType: "date",
+          description: "Document last update timestamp"
+        }
+      }
+    }
+  },
+  validationLevel: "strict",
+  validationAction: "error"
+});
